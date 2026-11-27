@@ -21,9 +21,11 @@ uv sync
 This includes a CLI using the aocd package for automatically generating the solution file for the day and fetching the sample/puzzle data.
 
 ```bash
-aoc                       # by default generates for today 2026
+aoc                       # generates for today (December 2026 only, capped at day 12)
 aoc --day 5 --year 2025   # Provide parameters to generate data for other days
 ```
+
+Outside December 2026, `--day` (and `day=NN` for the make targets) is required.
 
 This creates:
 

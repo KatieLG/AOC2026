@@ -13,6 +13,9 @@ on:
 permissions:
   contents: read
 
+env:
+  UIUA_VERSION: 0.20.0-dev.1
+
 jobs:
   run-tests:
     runs-on: ubuntu-latest
@@ -22,11 +25,23 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Cache Uiua binary
+        id: cache-uiua
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/uiua
+          key: uiua-${{ runner.os }}-${{ env.UIUA_VERSION }}
+
       - name: Install Rust and Cargo
+        if: steps.cache-uiua.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@stable
 
       - name: Install Uiua
-        run: cargo install uiua --version 0.18.0-dev.4
+        if: steps.cache-uiua.outputs.cache-hit != 'true'
+        run: cargo install uiua --version ${{ env.UIUA_VERSION }} --locked
+
+      - name: Add Cargo bin to PATH
+        run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: Run uiua tests
         run: uiua run tests/test_solutions.ua

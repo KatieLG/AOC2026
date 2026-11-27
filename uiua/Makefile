@@ -1,6 +1,11 @@
-day := $(shell date +%d)
+# day defaults to today during December 2026 (capped at 12); otherwise pass day=NN
+ifndef day
+ifeq ($(shell date +%Y-%m),2026-12)
+day := $(shell d=$$(date +%d); if [ $$d -gt 12 ]; then echo 12; else echo $$d; fi)
+endif
+endif
 
-format: 
+format:
 	uiua fmt
 
 test:
@@ -8,13 +13,16 @@ test:
 
 check: format test
 
-run:
+require-day:
+	@if [ -z "$(day)" ]; then echo "Pass day=NN (it only defaults to today in December 2026)"; exit 1; fi
+
+run: require-day
 	uiua run solutions/day_$(day).ua
 
-animate:
+animate: require-day
 	uiua run animations/day_$(day)_animated.ua
 
-setup:
+setup: require-day
 	@if [ -f solutions/day_$(day).ua ]; then \
 		echo "solutions/day_$(day).ua already exists"; \
 	else \

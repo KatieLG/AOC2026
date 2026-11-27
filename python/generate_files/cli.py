@@ -9,7 +9,8 @@ app = typer.Typer(
     context_settings={"help_option_names": ["-h", "--help"]},
 )
 
-TODAY = datetime.now().day
+YEAR = 2026
+LAST_DAY = 12
 ROOT_DIR = Path(__file__).parent.parent.parent
 SOLUTION_DIR = ROOT_DIR / "python" / "solutions"
 DATA_DIR = ROOT_DIR / "data"
@@ -42,6 +43,16 @@ if __name__ == "__main__":
 '''
 
 
+def answer_literal(answer: str | None) -> str:
+    """Python source for an answer: a number stays a number, text is quoted."""
+    if answer is None:
+        return "None"
+    answer = str(answer).strip()
+    if answer.lstrip("-").isdigit():
+        return str(int(answer))
+    return repr(answer)
+
+
 def create_solution_file(day: int, answer_a: str | None, answer_b: str | None) -> None:
     """Create the solution for the day."""
     day_padded = f"{day:02d}"
@@ -52,7 +63,11 @@ def create_solution_file(day: int, answer_a: str | None, answer_b: str | None) -
         return
 
     solution_file_path.write_text(
-        SOLUTION_TEMPLATE.format(day_padded=day_padded, answer_a=answer_a, answer_b=answer_b),
+        SOLUTION_TEMPLATE.format(
+            day_padded=day_padded,
+            answer_a=answer_literal(answer_a),
+            answer_b=answer_literal(answer_b),
+        ),
         encoding="utf-8",
     )
     typer.echo(f"Created solution file: {solution_file_path}")
@@ -84,12 +99,28 @@ def fetch_puzzle_data(day: int, year: int) -> tuple[str | None, str | None]:
     return example.answer_a, example.answer_b
 
 
+def default_day() -> int | None:
+    """Today's day during December of the event year, capped at the last puzzle day."""
+    now = datetime.now()
+    if (now.year, now.month) != (YEAR, 12):
+        return None
+    return min(now.day, LAST_DAY)
+
+
 @app.command()
 def generate(
-    day: int = typer.Option(default=TODAY, help="Day of puzzle"),
-    year: int = typer.Option(default=2026, help="Year of puzzle"),
+    day: int | None = typer.Option(
+        default=None,
+        min=1,
+        max=LAST_DAY,
+        help=f"Day of puzzle (defaults to today during December {YEAR})",
+    ),
+    year: int = typer.Option(default=YEAR, help="Year of puzzle"),
 ) -> None:
     """Generate solution file and fetch data for a given day."""
+    day = day or default_day()
+    if day is None:
+        raise typer.BadParameter(f"Pass --day outside December {YEAR}", param_hint="--day")
     answer_a, answer_b = fetch_puzzle_data(day, year)
     create_solution_file(day, answer_a, answer_b)
 
