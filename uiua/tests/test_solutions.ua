@@ -1,5 +1,6 @@
 Expected ← (
-  [ # {part_a part_b} # day 1
+  [
+    {126865256 22929900} # day 1
   ]
 )
 SolutionMap ← map+1⇡⊸⧻Expected
@@ -22,6 +23,6 @@ SkipDay ← (
 )
 
 # ---- Tests -----
-# now
-# ~ "../solutions/day_01.ua"
-# TestDay 1
+now
+~ "../solutions/day_01.ua"
+TestDay 1
