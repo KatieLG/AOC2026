@@ -10,19 +10,23 @@ class Day01(AOCSolution):
     }
 
     @property
-    def parsed_data(self) -> Counter[int]:
+    def parsed_data(self) -> list[int]:
         """Parse and return the input data."""
-        return Counter(map(int, self.data.splitlines()))
+        return list(map(int, self.data.splitlines()))
+
+    @property
+    def most_common(self) -> list[int]:
+        """Return list ordered by frequency."""
+        return [k[0] for k in Counter(self.parsed_data).most_common()]
 
     def part_one(self) -> int:
         """Solve part one."""
-        a, b, c = [k[0] for k in self.parsed_data.most_common(3)]
+        a, b, c = self.most_common[:3]
         return a * b * c
 
     def part_two(self) -> int:
         """Solve part two."""
-        least_common = self.parsed_data.most_common()[-3:]
-        a, b, c = [k[0] for k in least_common]
+        a, b, c = self.most_common[-3:]
         return a * b * c
 
 
