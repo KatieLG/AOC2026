@@ -12,5 +12,5 @@ Code to generate animations is [here](/uiua/animations/)
 ### Day 01 - Dusty Shed
 
 <p>
-    <img src="/uiua/animations/gifs/day_01_animated.gif" alt="Day 01" style="width: 99%;">
+    <img src="/uiua/animations/gifs/day_01_animated.gif" alt="Day 01" width=49%>
 </p>
