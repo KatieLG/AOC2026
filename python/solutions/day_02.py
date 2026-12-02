@@ -7,23 +7,17 @@ class Day02(AOCSolution):
         Part.PART_TWO: {Dataset.SAMPLE: 32, Dataset.DATA: 5599},
     }
 
-    def dist(self, current_wp: str, target_wp: str) -> int:
-        """Return the distance between two waypoints."""
-        waypoints = "roygbv"
-        current = waypoints.index(current_wp)
-        target = waypoints.index(target_wp)
-        if current == target:
-            return len(waypoints)
-        if current < target:
-            return target - current
-        if current > target:
-            return target - current + len(waypoints)
-        raise ValueError(f"Invalid waypoints: {current_wp}, {target_wp}")
-
     @property
     def parsed_data(self) -> list[str]:
         """Parse and return the input data."""
         return ["r", *self.data]
+
+    def dist(self, current_wp: str, target_wp: str) -> int:
+        """Return the distance between two waypoints."""
+        waypoints = "roygbv"
+        len_wp = len(waypoints)
+        raw_dist = waypoints.index(target_wp) - waypoints.index(current_wp)
+        return (raw_dist + len_wp) % len_wp or len_wp
 
     def calculate_hops(self, pattern: list[str]) -> int:
         """Calculate the total distance to follow the pattern"""
@@ -39,11 +33,9 @@ class Day02(AOCSolution):
         items = list(self.parsed_data)
         hops = [current := items.pop(0)]
         while items:
-            options = {self.dist(current, target): target for target in items}
-            furthest = max(options)
-            target = options[furthest]
-            hops.append(target)
-            items.remove(target)
+            furthest = max(items, key=lambda x: self.dist(current, x))
+            hops.append(furthest)
+            items.remove(furthest)
         return self.calculate_hops(hops)
 
 
