@@ -4,7 +4,7 @@ from models.aoc_solution import AOCSolution, Dataset, Part
 class Day03(AOCSolution):
     EXPECTED = {
         Part.PART_ONE: {Dataset.SAMPLE: 91, Dataset.DATA: 292},
-        Part.PART_TWO: {Dataset.SAMPLE: 196, Dataset.DATA: None},
+        Part.PART_TWO: {Dataset.SAMPLE: 196, Dataset.DATA: 1021},
     }
 
     @property
