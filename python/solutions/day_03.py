@@ -1,12 +1,11 @@
-from functools import cached_property
 
 from models.aoc_solution import AOCSolution, Dataset, Part
 
 
 class Day03(AOCSolution):
     EXPECTED = {
-        Part.PART_ONE: {Dataset.SAMPLE: 2, Dataset.DATA: None},
-        Part.PART_TWO: {Dataset.SAMPLE: None, Dataset.DATA: None},
+        Part.PART_ONE: {Dataset.SAMPLE: 1, Dataset.DATA: 292},
+        Part.PART_TWO: {Dataset.SAMPLE: 5, Dataset.DATA: None},
     }
 
     @property
@@ -15,28 +14,24 @@ class Day03(AOCSolution):
         return [[k == "#" for k in row] for row in self.data.splitlines()]
 
     def __post_init__(self) -> None:
-        self.coords = {
-            (r, c)
-            for r in range(len(self.parsed_data))
-            for c in range(len(self.parsed_data[0]))
-            if self.parsed_data[r][c]
-        }
+        grid = self.parsed_data
+        self.coords = {(r, c) for r in range(len(grid)) for c in range(len(grid[0])) if grid[r][c]}
+        self.rows = len(self.coords)
+        self.cols = len(next(iter(self.coords)))
 
     def part_one(self) -> int:
-        """Solve part one."""
+        """For each coordinate, check along the column for another one
+        then check if the two corners of the square that forms are also coords"""
         squares = 0
-        for a in self.coords:
-            for b in self.coords:
-                # safe to look at just those where dy=0, dx>0
-                dx = a[0] - b[0]
-                dy = a[1] - b[1]
-                if a ==b or dy or dx <= 0:
-                    continue
-                left = (a[0], a[1] + dx)
-                right = (b[0], b[1] + dx)
-                
-                if left in self.coords and right in self.coords:
-                    squares += 1
+        for t in self.coords:
+            for r in range(t[0] + 1, self.rows):
+                if (r, t[1]) in self.coords:
+                    dy = r - t[0]
+                    rt = (t[0], t[1] + dy)
+                    rb = (r, t[1] + dy)
+
+                    if rt in self.coords and rb in self.coords:
+                        squares += 1
         return squares
 
     def part_two(self) -> int:
