@@ -1,11 +1,10 @@
-
 from models.aoc_solution import AOCSolution, Dataset, Part
 
 
 class Day03(AOCSolution):
     EXPECTED = {
-        Part.PART_ONE: {Dataset.SAMPLE: 1, Dataset.DATA: 292},
-        Part.PART_TWO: {Dataset.SAMPLE: 5, Dataset.DATA: None},
+        Part.PART_ONE: {Dataset.SAMPLE: 91, Dataset.DATA: 292},
+        Part.PART_TWO: {Dataset.SAMPLE: 196, Dataset.DATA: None},
     }
 
     @property
@@ -35,8 +34,23 @@ class Day03(AOCSolution):
         return squares
 
     def part_two(self) -> int:
-        """Solve part two."""
-        pass
+        """For each coordinate pair, check if the two positions that would form a square
+        are also coordinates"""
+        squares = set()
+        for a in self.coords:
+            for b in self.coords:
+                if a == b:
+                    continue
+                dx = b[1] - a[1]
+                dy = b[0] - a[0]
+
+                c = (a[0] + dx, a[1] - dy)
+                d = (b[0] + dx, b[1] - dy)
+
+                if c in self.coords and d in self.coords:
+                    squares.add(tuple(sorted([a, b, c, d])))
+
+        return len(squares)
 
 
 if __name__ == "__main__":
