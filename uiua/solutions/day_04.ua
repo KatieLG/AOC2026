@@ -21,4 +21,4 @@ Shortest ← (
 /◇+ ⍚Shortest Split Data # Sum up the shortest valid sequences
 
 # Part 2
-◌⍢(+1|¬Check Chunk)1 Join Data # Keep incrementing chunk size until valid
+⊙◌⍢(+1|¬Check Chunk)1 Join Data # Keep incrementing chunk size until valid
