@@ -27,5 +27,5 @@ def test_solution(module: ModuleType, dataset: Dataset, part: Part) -> None:
     expected = solution.EXPECTED.get(part, {}).get(dataset)
     if expected is None:
         pytest.skip("No expected answer filled in yet")
-    solution.set_data(dataset)
+    solution.set_data(dataset, part)
     assert getattr(solution, part)() == expected

@@ -1,4 +1,3 @@
-
 from models.aoc_solution import AOCSolution, Dataset, Part
 
 
@@ -15,7 +14,6 @@ class Day04(AOCSolution):
 
     def valid(self, pattern: list[str], barcode: str) -> bool:
         """Check if the repeating pattern will form the barcode"""
-        match = True
         period = len(pattern)
         for i, c in enumerate(barcode):
             if c != "?":
@@ -23,17 +21,16 @@ class Day04(AOCSolution):
                 if pattern[idx] == "?":
                     # try assigning this colour to the pattern and continuing check
                     pattern[idx] = c
-                if pattern[idx] != c:
-                    match = False
-
-        return match
+                elif pattern[idx] != c:
+                    return False
+        return True
 
     def minimum(self, barcode: str) -> int:
         """Calculate min instructions to print the barcode"""
         for i in range(1, len(barcode)):
             if self.valid(list(barcode[:i]), barcode):
                 return i
-        return i
+        return len(barcode)
 
     def part_one(self) -> int:
         """Solve part one."""

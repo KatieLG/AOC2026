@@ -23,9 +23,17 @@ class AOCSolution(ABC):
         self.data = ""
         self.sample = False
 
-    def set_data(self, dataset: Dataset) -> None:
+    def filename(self, dataset: Dataset, part: Part, folder: str) -> str:
+        """Check if there is an extra sample set for part 2 and form filename"""
+        if dataset == Dataset.DATA:
+            return "data"
+        if part == Part.PART_TWO and Path(self.root, f"{folder}/sample_part2.txt").exists():
+            return "sample_part2"
+        return "sample"
+
+    def set_data(self, dataset: Dataset, part: Part) -> None:
         folder = f"data/day_{self.day:02d}"
-        filename = "sample" if dataset == Dataset.SAMPLE else "data"
+        filename = self.filename(dataset, part, folder)
         self.sample = dataset == Dataset.SAMPLE
         self.data = Path(self.root, f"{folder}/{filename}.txt").read_text(encoding="utf-8")
         self.__post_init__()
@@ -51,9 +59,9 @@ class AOCSolution(ABC):
     def run(self) -> None:
         iterable = [Dataset.SAMPLE] if "--sample" in sys.argv else Dataset
         for dataset in iterable:
-            self.set_data(dataset)
             print(dataset.value.capitalize())
             for part in Part:
+                self.set_data(dataset, part)
                 result = getattr(self, part)()
                 status = self._check_result(part, result, dataset)
                 print(f"{part}: {result}{status}")
