@@ -4,6 +4,7 @@ Expected ← (
     {3400 5599}          # day 2
     {292 1021}           # day 3
     {8101 1628}          # day 4
+    {14502 41934935}     # day 5
   ]
 )
 SolutionMap ← map+1⇡⊸⧻Expected
@@ -41,3 +42,7 @@ TestDay 3
 now
 ~ "../solutions/day_04.ua"
 TestDay 4
+
+now
+~ "../solutions/day_05.ua"
+TestDay 5

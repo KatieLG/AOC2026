@@ -1,7 +1,7 @@
-~ "../helpers/input.ua" ~ ReadSample
+~ "../helpers/input.ua" ~ ReadInput
 
 Data ← (
-  ReadSample "day_05"
+  ReadInput "day_05"
 )
 
 Parse ← ⊜(□↘1↘¯1)⊸≠@\s # extract each button text
