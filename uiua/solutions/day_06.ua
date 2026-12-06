@@ -1,7 +1,7 @@
-~ "../helpers/input.ua" ~ ReadSample
+~ "../helpers/input.ua" ~ ReadInput
 
 Data ← (
-  ReadSample "day_06"
+  ReadInput "day_06"
 )
 
 GenPairs  ← □≡⌞⊟⊓⋕(⊜⋕⊸≠@,)            # Pair up the wire with each neighbour
