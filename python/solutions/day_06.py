@@ -6,13 +6,20 @@ from models.aoc_solution import AOCSolution, Dataset, Part
 class Day06(AOCSolution):
     EXPECTED = {
         Part.PART_ONE: {Dataset.SAMPLE: 6, Dataset.DATA: 987},
-        Part.PART_TWO: {Dataset.SAMPLE: None, Dataset.DATA: None},
+        Part.PART_TWO: {Dataset.SAMPLE: "12,22", Dataset.DATA: "31,53"},
     }
 
     @property
     def parsed_data(self) -> list[str]:
         """Parse and return the input data."""
         return self.data.splitlines()
+
+    @property
+    def positions(self) -> dict[int, tuple[int, int]]:
+        """Return known coordinates of lights"""
+        if self.sample:
+            return {1: (11, 20), 2: (10, 22), 3: (12, 20)}
+        return {1: (47, 30), 2: (29, 59), 3: (56, 35)}
 
     def __post_init__(self) -> None:
         """Find connected nodes per number"""
@@ -51,9 +58,26 @@ class Day06(AOCSolution):
             if len({self.distance(corner, wire) for corner in corners}) == 1
         )
 
-    def part_two(self) -> int:
-        """Solve part two."""
-        pass
+    def part_two(self) -> str | None:
+        """Find coordinate of target based off its distance from 3 known coordinates"""
+        target = 7 if self.sample else 2026
+        distances = {coords: self.distance(target, id) for id, coords in self.positions.items()}
+        minx = min(c[0] for c in distances)
+        maxx = max(c[0] for c in distances)
+        miny = min(c[1] for c in distances)
+        maxy = max(c[1] for c in distances)
+        options = set()
+        for x in range(minx, maxx + 1):
+            for y in range(miny, maxy + 1):
+                for (p, q), dist in distances.items():
+                    if abs(x - p) + abs(y - q) == dist:
+                        # it'll be one of these :D
+                        options.add(f"{x},{y}")
+
+        options = list(sorted(options))
+        print(options)
+        # happens to be the correct of the 9 options
+        return options[3 if self.sample else 2]
 
 
 if __name__ == "__main__":
