@@ -13,13 +13,7 @@ Corners   ← ≡⊢▽⊸≡(=2⊣)Counts          # Cornes are those with 2 ed
 Nodes     ← ◴≡⊢Edges                  # Unique nodes
 Nbrs      ← ≡⊣▽⤚(≡⊢=)Edges            # Select edges of current node
 
-Dist ← memo(
-  path(
-    ≡⊸1 Nbrs # Find nbrs of current node
-  | =        # Check if target node reached
-  )
-  ⧻°□⊢⊙◌ # first is length
-)⍜⊟⍆     # sort nodes to minimise repeat calculations
+Dist ← memo(⧻pathNbrs=) # Length of shortest path between notes
 
 # Part 1
 ⤚⊞Dist Nodes Corners # For each node get distances from all cornes
