@@ -11,9 +11,9 @@ Edges     ← ⍆⊂ ⊸≡⇌ /◇⊂ ParseList Data # join up all pairs both w
 Counts    ← ≡˜⊟⊕⧻⊃(⊛|∘|◴)≡⊢Edges      # Count edges per light
 Corners   ← ≡⊢▽⊸≡(=2⊣)Counts          # Cornes are those with 2 edges each
 Nodes     ← ◴≡⊢Edges                  # Unique nodes
-Nbrs      ← ≡⊣▽⤚(≡⊢=)Edges            # Select edges of current node
+Nbrs      ← memo(≡⊣▽⤚(≡⊢=)Edges)      # Select edges of current node
 
-Dist ← memo(⧻pathNbrs=) # Length of shortest path between notes
+Dist ← memo(-1⧻⊢pathNbrs=) # Length of shortest path between notes
 
 # Part 1
 ⤚⊞Dist Nodes Corners # For each node get distances from all cornes
