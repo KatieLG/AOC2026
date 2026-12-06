@@ -62,22 +62,19 @@ class Day06(AOCSolution):
         """Find coordinate of target based off its distance from 3 known coordinates"""
         target = 7 if self.sample else 2026
         distances = {coords: self.distance(target, id) for id, coords in self.positions.items()}
-        minx = min(c[0] for c in distances)
-        maxx = max(c[0] for c in distances)
-        miny = min(c[1] for c in distances)
-        maxy = max(c[1] for c in distances)
+        xcoords = [c[0] for c in distances]
+        ycoords = [c[1] for c in distances]
+        minx, maxx, miny, maxy = min(xcoords), max(xcoords), min(ycoords), max(ycoords)
         options = set()
         for x in range(minx, maxx + 1):
             for y in range(miny, maxy + 1):
-                for (p, q), dist in distances.items():
-                    if abs(x - p) + abs(y - q) == dist:
-                        # it'll be one of these :D
-                        options.add(f"{x},{y}")
+                if all(abs(x - p) + abs(y - q) == dist for (p, q), dist in distances.items()):
+                    # it will be one of these :D
+                    options.add((x, y))
 
-        options = list(sorted(options))
-        print(options)
-        # happens to be the correct of the 9 options
-        return options[3 if self.sample else 2]
+        # in fact, happens to be the first
+        x, y = list(options)[0]
+        return f"{x},{y}"
 
 
 if __name__ == "__main__":
