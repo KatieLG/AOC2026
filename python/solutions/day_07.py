@@ -1,7 +1,8 @@
 import re
 from dataclasses import dataclass
+from typing import Callable
 
-from sympy import Eq, Symbol, linsolve
+from sympy import Symbol, linsolve
 
 from models.aoc_solution import AOCSolution, Dataset, Part
 
@@ -10,7 +11,7 @@ from models.aoc_solution import AOCSolution, Dataset, Part
 class Instruction:
     output: str
     inputs: tuple[str, ...]
-    formula: Eq
+    formula: Callable[..., complex]
 
     def __repr__(self) -> str:
         return f"Instruction(output={self.output}, inputs={self.inputs})"
