@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
-from typing import Callable
+
+from sympy import Eq, Symbol, linsolve
 
 from models.aoc_solution import AOCSolution, Dataset, Part
 
@@ -9,7 +10,7 @@ from models.aoc_solution import AOCSolution, Dataset, Part
 class Instruction:
     output: str
     inputs: tuple[str, ...]
-    formula: Callable[..., complex]
+    formula: Eq
 
     def __repr__(self) -> str:
         return f"Instruction(output={self.output}, inputs={self.inputs})"
@@ -18,7 +19,7 @@ class Instruction:
 class Day07(AOCSolution):
     EXPECTED = {
         Part.PART_ONE: {Dataset.SAMPLE: "10185,13797", Dataset.DATA: "18890,14567"},
-        Part.PART_TWO: {Dataset.SAMPLE: None, Dataset.DATA: None},
+        Part.PART_TWO: {Dataset.SAMPLE: None, Dataset.DATA: "10034,12343"},
     }
 
     @property
@@ -30,10 +31,13 @@ class Day07(AOCSolution):
         """Iterate over instructions and add all the maths formulas that would produce the output node"""
         self.instructions: list[Instruction] = []
         self.positions: dict[str, complex] = {}
+        self.symbols: dict[str, tuple[Symbol, Symbol]] = {}
 
         for row in self.data.splitlines():
             if match := re.match(r"(\w+) is at ([-+]?\d+),([-+]?\d+)", row):
-                self.positions[match[1]] = complex(int(match[2]), int(match[3]))
+                a, dx, dy = match[1], int(match[2]), int(match[3])
+                self.positions[a] = pos = complex(dx, dy)
+                self.instructions.append(Instruction(a, (), formula=lambda pos=pos: pos))
             elif match := re.match(r"(\w+) is ([-+]?\d+),([-+]?\d+) from (\w+)", row):
                 a, dx, dy, b = match[1], int(match[2]), int(match[3]), match[4]
                 offset = complex(dx, dy)
@@ -53,38 +57,40 @@ class Day07(AOCSolution):
                     ]
                 )
 
-    def find(self, item: str) -> complex:
-        """Repeatedly iterate through instructions calculating positions until item is found"""
-        changed = True
-        while item not in self.positions and changed:
-            changed = False
-            for instruction in self.instructions:
-                inputs = instruction.inputs
-                if instruction.output not in self.positions and all(
-                    i in self.positions for i in inputs
-                ):
-                    changed = True
-                    params = [self.positions[i] for i in inputs]
-                    self.positions[instruction.output] = instruction.formula(*params)
+    def solve(self) -> None:
+        """Solve all instructions as a system of linear equations"""
+        coefs = {instruction.output for instruction in self.instructions}
+        symbols = {coef: Symbol(coef) for coef in coefs}
+        unknowns = list(symbols.values())
 
+        equations = [
+            symbols[eq.output] - eq.formula(*(symbols[i] for i in eq.inputs))
+            for eq in self.instructions
+        ]
+
+        (values,) = linsolve(equations, unknowns)
+        for name, v in zip(unknowns, values, strict=False):
+            # skip unsolved locations from garbage instructions
+            if v.is_number:
+                self.positions[str(name)] = complex(v)
+
+    def find(self, item: str) -> str:
+        """Solve and find the position of the given location"""
+        self.solve()
         if item not in self.positions:
-            raise ValueError("Item cannot be found")
-        return self.positions[item]
+            raise ValueError(f"Unable to solve system for {item}")
+        position = self.positions[item]
+        return f"{int(position.real)},{int(position.imag)}"
 
     def part_one(self) -> str:
         """Solve part one."""
-        position = self.find("SHOVEL")
-        return f"{int(position.real)},{int(position.imag)}"
+        return self.find("SHOVEL")
 
     def part_two(self) -> str | None:
         """Solve part two."""
         if self.sample:
             return None
-
-        return None
-            
-        position = self.find("X")
-        return f"{int(position.real)},{int(position.imag)}"
+        return self.find("X")
 
 
 if __name__ == "__main__":
