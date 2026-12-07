@@ -1,122 +1,90 @@
-from __future__ import annotations
-
 import re
 from dataclasses import dataclass
-from typing import Self
+from typing import Callable
 
 from models.aoc_solution import AOCSolution, Dataset, Part
 
 
 @dataclass
-class Vector:
-    x: int | float
-    y: int | float
-
-    def __add__(self, other: Vector) -> Vector:
-        return Vector(self.x + other.x, self.y + other.y)
-
-    def __iadd__(self, other: Vector) -> Self:
-        self.x += other.x
-        self.y += other.y
-        return self
-
-    def __sub__(self, other: Vector) -> Vector:
-        return Vector(self.x - other.x, self.y - other.y)
-
-    def pretty(self) -> str:
-        a, b = self.x, self.y
-        if a % 1 == 0:
-            a = int(a)
-        if b % 1 == 0:
-            b = int(b)
-        return f"{a},{b}"
-
-
-@dataclass
 class Instruction:
-    name: str
-    coords: Vector | None = None
-    relative_to: str | None = None
-    between: tuple[str, str] | None = None
-    position: Vector | None = None
+    output: str
+    inputs: tuple[str, ...]
+    formula: Callable[..., complex]
+
+    def __repr__(self) -> str:
+        return f"Instruction(output={self.output}, inputs={self.inputs})"
 
 
 class Day07(AOCSolution):
     EXPECTED = {
-        Part.PART_ONE: {Dataset.SAMPLE: "10185,13797", Dataset.DATA: None},
+        Part.PART_ONE: {Dataset.SAMPLE: "10185,13797", Dataset.DATA: "18890,14567"},
         Part.PART_TWO: {Dataset.SAMPLE: None, Dataset.DATA: None},
     }
 
     @property
-    def parsed_data(self) -> dict[str, Instruction]:
+    def parsed_data(self) -> list[str]:
         """Parse and return the input data."""
-        instructions: dict[str, Instruction] = {}
-        for row in self.data.splitlines():
-            if match := re.match(r"(\w+) is at ([-+]?\d+),([-+]?\d+)", row):
-                instructions[match.group(1)] = Instruction(
-                    name=match.group(1),
-                    coords=Vector(int(match.group(2)), int(match.group(3))),
-                    position=Vector(int(match.group(2)), int(match.group(3))),
-                )
-            elif match := re.match(r"(\w+) is ([-+]?\d+),([-+]?\d+) from (\w+)", row):
-                instructions[match.group(1)] = Instruction(
-                    name=match.group(1),
-                    coords=Vector(int(match.group(2)), int(match.group(3))),
-                    relative_to=match.group(4),
-                )
-            elif match := re.match(r"(\w+) is between (\w+) and (\w+)", row):
-                instructions[match.group(1)] = Instruction(
-                    name=match.group(1),
-                    between=(match.group(2), match.group(3)),
-                )
-        return instructions
+        return self.data.splitlines()
 
     def __post_init__(self) -> None:
-        self.instructions = self.parsed_data
+        """Iterate over instructions and add all the maths formulas that would produce the output node"""
+        self.instructions: list[Instruction] = []
+        self.positions: dict[str, complex] = {}
 
-    def resolve_position(self, name: str) -> None:
-        """Determine and assign the position of a named coordinate through its relations"""
-        instruction = self.instructions[name]
-        if instruction.position:
-            return
-
-        if instruction.between:
-            a, b = instruction.between
-            c1, c2 = self.instructions[a], self.instructions[b]
-            if not c1.position:
-                self.resolve_position(c1.name)
-            if not c2.position:
-                self.resolve_position(c2.name)
-            if c1.position and c2.position:
-                x = (c1.position.x + c2.position.x) / 2
-                y = (c1.position.y + c2.position.y) / 2
-                instruction.position = Vector(x, y)
-                print(
-                    f"Resolved {instruction.name} between {c1.name} and {c2.name} at {instruction.position}"
+        for row in self.data.splitlines():
+            if match := re.match(r"(\w+) is at ([-+]?\d+),([-+]?\d+)", row):
+                self.positions[match[1]] = complex(int(match[2]), int(match[3]))
+            elif match := re.match(r"(\w+) is ([-+]?\d+),([-+]?\d+) from (\w+)", row):
+                a, dx, dy, b = match[1], int(match[2]), int(match[3]), match[4]
+                offset = complex(dx, dy)
+                self.instructions.extend(
+                    [
+                        Instruction(a, (b,), formula=lambda b, offset=offset: offset + b),
+                        Instruction(b, (a,), formula=lambda a, offset=offset: a - offset),
+                    ]
                 )
-            return
-
-        if instruction.relative_to:
-            c = self.instructions[instruction.relative_to]
-            if not c.position:
-                self.resolve_position(c.name)
-            if c.position and instruction.coords:
-                instruction.position = c.position + instruction.coords
-                print(
-                    f"Resolved {instruction.name} as {c.name} + {instruction.coords} = {instruction.position}"
+            elif match := re.match(r"(\w+) is between (\w+) and (\w+)", row):
+                a, b, c = match[1], match[2], match[3]
+                self.instructions.extend(
+                    [
+                        Instruction(a, (b, c), formula=lambda b, c: (b + c) / 2),
+                        Instruction(b, (a, c), formula=lambda a, c: 2 * a - c),
+                        Instruction(c, (a, b), formula=lambda a, b: 2 * a - b),
+                    ]
                 )
-            return
+
+    def find(self, item: str) -> complex:
+        """Repeatedly iterate through instructions calculating positions until item is found"""
+        changed = True
+        while item not in self.positions and changed:
+            changed = False
+            for instruction in self.instructions:
+                inputs = instruction.inputs
+                if instruction.output not in self.positions and all(
+                    i in self.positions for i in inputs
+                ):
+                    changed = True
+                    params = [self.positions[i] for i in inputs]
+                    self.positions[instruction.output] = instruction.formula(*params)
+
+        if item not in self.positions:
+            raise ValueError("Item cannot be found")
+        return self.positions[item]
 
     def part_one(self) -> str:
         """Solve part one."""
-        self.resolve_position("SHOVEL")
-        if not (pos := self.instructions["SHOVEL"].position):
-            raise SystemError("coord not resolved")
-        return pos.pretty()
+        position = self.find("SHOVEL")
+        return f"{int(position.real)},{int(position.imag)}"
 
-    def part_two(self) -> int:
+    def part_two(self) -> str | None:
         """Solve part two."""
-        pass
+        if self.sample:
+            return None
+
+        return None
+            
+        position = self.find("X")
+        return f"{int(position.real)},{int(position.imag)}"
 
 
 if __name__ == "__main__":
