@@ -1,8 +1,5 @@
-~ "../helpers/input.ua" ~ ReadInput ReadSample
+~ "../helpers/input.ua" ~ ReadInput
 
-Sample ← (
-  ReadSample "day_10"
-)
 Data ← (
   ReadInput "day_10"
 )
@@ -25,6 +22,4 @@ Broadcast ← (
 )
 
 # Part 2
-/◇×⍚Broadcast Parse Sample # Multiply Route lengths
-&p
 /◇×⍚Broadcast Parse Data # Multiply Route lengths
