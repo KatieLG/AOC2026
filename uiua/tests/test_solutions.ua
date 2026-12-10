@@ -1,10 +1,15 @@
 Expected ← (
   [
-    {126865256 22929900} # day 1
-    {3400 5599}          # day 2
-    {292 1021}           # day 3
-    {8101 1628}          # day 4
-    {14502 41934935}     # day 5
+    {126865256 22929900}                    # day 1
+    {3400 5599}                             # day 2
+    {292 1021}                              # day 3
+    {8101 1628}                             # day 4
+    {14502 41934935}                        # day 5
+    {987 "31,53"}                           # day 6
+    {"18890,14567" "10034,12343"}           # day 7
+    {"gvcnrpvcfwrngvcn" "gnfwrrncvgnfrpvg"} # day 8
+    {7947347634 8712366790}                 # day 9
+    {31990333440 705196800}                 # day 10
   ]
 )
 SolutionMap ← map+1⇡⊸⧻Expected
@@ -46,3 +51,15 @@ TestDay 4
 now
 ~ "../solutions/day_05.ua"
 TestDay 5
+
+SkipDay 6 Missingb
+
+SkipDay 7 NoSolution
+
+SkipDay 8 Missingb
+
+SkipDay 9 NoSolution
+
+now
+~ "../solutions/day_10.ua"
+TestDay 10
