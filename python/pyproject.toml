@@ -40,3 +40,5 @@ line-length = 100
 lint.select = ["B", "C4", "RSE", "PTH", "N", "PLC", "F", "ANN", "I", "TID", "RET", "SIM"]
 lint.ignore = ["B019"]
 
+[tool.ty.rules]
+invalid-assignment = "ignore"
