@@ -4,22 +4,28 @@ Data ← (
   ReadInput "day_10"
 )
 
-Split  ← □⊜∘⊸≠@\n
-Parse  ← ⊜Split⊸(¬⌕"\n\n")
-Robots ← ⊚=@@
-Safety ← ⊚=@S
+Split     ← □⊜∘⊸≠@\n
+Parse     ← ⊜Split⊸(¬⌕"\n\n")
+Robots    ← ⊚=@@
+Safety    ← ⊚=@S
+Nbrs      ← ▽⤚(≠@#⊡)≡⌟+A₂       # Valid Nbrs of Robot
+Shortest  ← -1⧻⊢path(Nbrs|=@S⊡) # Shortest path to get robot to an "S"
+Heuristic ← /↥≡/+⌵-             # basic version of distance
 Apply ← (
   ⤙≡⌞+     # moved coords
   ⊙⟜(≠@#⊡) # validity of coords
   ˜≡⊏≡⊟    # move those that can move
 )
-Heuristic ← /↥≡/+⌵-       # basic version of distance
-Nbrs      ← ≡Apply⊙∩¤A₂⊙◌ # Find Nbrs of position
+MultiNbrs ← ≡Apply⊙∩¤A₂⊙◌ # Find Nbrs of positions
 Broadcast ← (
-  ⊸⊃(Robots|Safety)      # Find pos of robots & safety
-  path(Nbrs|≍|Heuristic) # shortest path to get all there
-  -1⧻⊢                   # route len
+  ⊸⊃(Robots|Safety)           # Find pos of robots & safety
+  path(MultiNbrs|≍|Heuristic) # shortest path to get all there
+  -1⧻⊢                        # route len
 )
+RegionMin ← /+≡⌟Shortest⊸Robots # Sum shortest instructions to get all Robots to safety
+
+# Part 1
+/◇×⍚RegionMin Parse Data
 
 # Part 2
-/◇×⍚Broadcast Parse Data # Multiply Route lengths
+/◇×⍚Broadcast Parse Data
