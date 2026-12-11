@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AOC: Current Day",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "solutions.${fileBasenameNoExtension}",
+      "cwd": "${workspaceFolder}/python",
+      "python": "${workspaceFolder}/python/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "AOC: Current Day (sample)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "solutions.${fileBasenameNoExtension}",
+      "args": ["--sample"],
+      "cwd": "${workspaceFolder}/python",
+      "python": "${workspaceFolder}/python/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Python Debugger: Current File",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal"
+    }
+  ]
+}
