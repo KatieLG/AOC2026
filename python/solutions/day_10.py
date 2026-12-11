@@ -89,17 +89,13 @@ class Day10(AOCSolution):
         shortest = [self.region_min(grid) for grid in self.grids]
         return prod(shortest)
 
-    def part_two(self) -> int:
+    def part_two(self) -> int | None:
         """Solve part two."""
-        total = 0
-        for grid in self.grids:
-            shortest = self.shortest_broadcast(grid)
-            print(f"{shortest=}")
-            total *= shortest
-        return total
+        # Currently too slow
+        if not self.sample:
+            return None
 
         shortest = [self.shortest_broadcast(grid) for grid in self.grids]
-        print(shortest)
         return prod(shortest)
 
 
