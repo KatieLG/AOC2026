@@ -11,6 +11,7 @@ type CostMatrix = dict[tuple[str, str], int | None]
 
 DIRECTIONS = {"U": (-1, 0), "D": (1, 0), "L": (0, -1), "R": (0, 1)}
 OPPOSITE = {"U": "D", "L": "R", "D": "U", "R": "L"}
+COMBOS = [(a, b) for a, b in itertools.product("UDLR", "UDLR") if a != b]
 
 
 @dataclass
@@ -48,7 +49,7 @@ class Tile:
     @cached_property
     def costs(self) -> CostMatrix:
         """For every combination of exits, the shortest distance or None to traverse"""
-        return {(a, b): self.dist(a, b) for a, b in itertools.product("UDLR", "UDLR") if a != b}
+        return {(a, b): self.dist(a, b) for a, b in COMBOS}
 
 
 class Day12(AOCSolution):
@@ -120,14 +121,37 @@ class Day12(AOCSolution):
                     heapq.heappush(heap, (new_dist, nr, nc, OPPOSITE[room_exit]))
         return None
 
+    def traversal_cost(
+        self, room: str, start: str, target: str, costs: dict[str, CostMatrix], depth: int
+    ) -> int | None:
+        """Calculate the cost of going from start to target at the given depth"""
+        if depth == 0:
+            return self.recursive_dist(
+                room=room,
+                start=start,
+                target=target,
+                costs=costs,
+            )
+        # Costs at the next iteration
+        new_costs = {
+            tile.room: {
+                (a, b): self.recursive_dist(room=tile.room, start=a, target=b, costs=costs)
+                for (a, b) in COMBOS
+            }
+            for tile in self.tiles.values()
+        }
+        return self.traversal_cost(
+            room=room, start=start, target=target, costs=new_costs, depth=depth - 1
+        )
+
     def part_one(self) -> int | None:
         """Solve part one."""
-        return self.recursive_dist(
-            room="T",
-            start="L",
-            target="R",
-            costs=self.raw_costs,
-        )
+        if cost := self.traversal_cost(
+            room="T", start="L", target="R", costs=self.raw_costs, depth=8
+        ):
+            # cost is number of tiles, which is 1 more than number of moves
+            return cost - 1
+        return None
 
     def part_two(self) -> None:
         """No part 2 for day 12."""
