@@ -58,3 +58,6 @@ venv.bak/
 
 # PyPI configuration file
 .pypirc
+
+# uiua modules
+uiua-modules/
